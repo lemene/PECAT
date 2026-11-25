@@ -183,8 +183,8 @@ public:
     Group Get(int id);
 
     struct Index {
-        std::array<int, 2> by_qurey; 
-        std::array<int, 2> by_target;
+        std::array<size_t, 2> by_qurey; 
+        std::array<size_t, 2> by_target;
     };
 //protected:
     OverlapStore& ol_store_;

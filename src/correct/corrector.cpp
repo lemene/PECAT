@@ -27,7 +27,7 @@ void OverlapGrouper::BuildIndex(size_t thread_size, const std::unordered_set<int
 
     assert(ol_store_.Size() > 0 && sorted_.size() == 2*ol_store_.Size());
 
-    auto gp_s_qry = 0;
+    size_t gp_s_qry = 0;
     auto gp_id_qry = sorted_[gp_s_qry]->a_.id;
     for (size_t i = 0; i < sorted_.size()/2; ++i) {
         if (gp_id_qry != sorted_[i]->a_.id) {
@@ -42,7 +42,7 @@ void OverlapGrouper::BuildIndex(size_t thread_size, const std::unordered_set<int
     index_[gp_id_qry].by_qurey[0] = gp_s_qry;
     index_[gp_id_qry].by_qurey[1] = sorted_.size() / 2;
 
-    auto gp_s_tgt = sorted_.size() / 2;             // group start position in target.
+    size_t gp_s_tgt = sorted_.size() / 2;             // group start position in target.
     auto gp_id_tgt = sorted_[gp_s_tgt]->b_.id;      // group id in target
 
     for (size_t i = sorted_.size()/2; i < sorted_.size(); ++i) {
@@ -57,6 +57,14 @@ void OverlapGrouper::BuildIndex(size_t thread_size, const std::unordered_set<int
     }
     index_[gp_id_tgt].by_target[0] = gp_s_tgt;
     index_[gp_id_tgt].by_target[1] = sorted_.size();
+
+    // Check the index immediately: a bad offset should fail here, not become a wild pointer in Get().
+    for (const auto &kv : index_) {     
+        assert(kv.second.by_qurey[0] <= kv.second.by_qurey[1]);
+        assert(kv.second.by_qurey[1] <= sorted_.size() / 2);
+        assert(kv.second.by_target[0] <= kv.second.by_target[1]);
+        assert(kv.second.by_target[1] <= sorted_.size());
+    }
 }
 
 auto OverlapGrouper::Get(int id) -> Group {

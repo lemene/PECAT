@@ -523,8 +523,11 @@ bool ReadCorrect::Worker::Correct(int id, bool uc) {
         for (auto &al : aligned_) {
             al.Rearrange();
         }
-        graph_.Build(target, range, aligned_);
-        graph_.Consensus();
+        
+        if (!aligned_.empty()) { 
+            graph_.Build(target, range, aligned_);
+            graph_.Consensus();
+        }
         return true;
     }
     }
